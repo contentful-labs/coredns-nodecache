@@ -5,6 +5,12 @@ RUN apt update && apt install -y iptables
 RUN git clone --single-branch --branch v1.15.0 https://github.com/coredns/coredns.git /coredns
 
 WORKDIR /coredns
+RUN go get -u go.opentelemetry.io/otel@v1.47.0 && \
+    go get -u github.com/klauspost/compress@v1.20.2 && \
+    go get -u golang.org/x/net@v0.64.0 && \
+    go mod tidy && \
+    make gen && \
+    make
 RUN mkdir -p plugin/nodecache
 RUN echo 'nodecache:nodecache' >> /coredns/plugin.cfg
 
