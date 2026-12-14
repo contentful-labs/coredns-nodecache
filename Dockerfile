@@ -20,7 +20,7 @@ RUN chmod 0755 /coredns/coredns
 
 FROM alpine:3.24.2
 
-RUN apk update && apk upgrade --no-cache
+RUN apk update && apk upgrade --no-cache && apk add --no-cache iptables
 
 COPY --from=builder /coredns/coredns /
 COPY Corefile /
