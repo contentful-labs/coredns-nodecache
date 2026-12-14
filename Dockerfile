@@ -2,16 +2,15 @@ FROM golang:1.27.1 AS builder
 
 RUN apt update && apt install -y iptables
 
-RUN git clone --single-branch --branch v1.14.7 https://github.com/coredns/coredns.git /coredns
+RUN git clone --single-branch --branch v1.15.0 https://github.com/coredns/coredns.git /coredns
 
 WORKDIR /coredns
-
-RUN go get -u google.golang.org/grpc@v1.83.2 && \
-    go get -u golang.org/x/crypto@v0.56.0 && \
-    go get -u golang.org/x/mod@v0.40.0 && \
+RUN go get -u go.opentelemetry.io/otel@v1.47.0 && \
+    go get -u github.com/klauspost/compress@v1.20.2 && \
+    go get -u golang.org/x/net@v0.64.0 && \
     go mod tidy && \
-    make gen && make # update pkgs manually
-
+    make gen && \
+    make
 RUN mkdir -p plugin/nodecache
 RUN echo 'nodecache:nodecache' >> /coredns/plugin.cfg
 
@@ -21,7 +20,7 @@ RUN chmod 0755 /coredns/coredns
 
 FROM alpine:3.24.2
 
-RUN apk add --no-cache iptables "zlib>=1.3.2-r1"
+RUN apk update && apk upgrade --no-cache
 
 COPY --from=builder /coredns/coredns /
 COPY Corefile /
